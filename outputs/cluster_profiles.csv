@@ -1,0 +1,6 @@
+cluster,total_sessions,avg_session_duration_min,total_playtime_hours,kill_death_ratio,win_rate,avg_score_per_match,matches_played,headshot_rate,avg_damage_per_match,team_play_score,rage_quit_rate,purchase_count,days_since_last_login,friend_count,tournament_participations,level,achievements_unlocked,preferred_mode_encoded,engagement_score,skill_composite,social_index,monetisation_rate,churn_risk_score,cluster_name
+0,39.244,34.799,19.615,0.708,0.381,795.272,59.411,0.102,317.818,35.417,0.149,0.825,24.951,7.761,0.697,11.461,7.688,2.03,0.04,0.224,0.205,0.026,0.33,Casual Explorers
+1,296.568,120.92,498.034,2.732,0.618,3179.396,792.478,0.446,1791.434,30.644,0.052,4.756,1.996,19.935,17.603,83.053,89.831,2.467,0.496,0.578,0.224,0.017,0.12,Competitive Grinders
+2,151.469,73.828,183.76,1.124,0.479,1603.962,348.432,0.183,902.066,80.696,0.04,7.593,4.59,74.865,5.791,44.205,50.312,1.675,0.215,0.316,0.669,0.055,0.185,Social Butterflies
+3,401.187,94.977,596.548,1.772,0.549,2394.724,900.847,0.298,1288.002,49.928,0.08,11.348,86.697,29.562,19.156,93.257,109.202,2.027,0.615,0.429,0.354,0.029,0.47,Whale Spenders
+4,196.511,90.062,351.567,1.478,0.513,2022.987,494.015,0.25,1108.119,54.319,0.062,36.143,3.914,34.623,7.081,59.194,68.916,2.062,0.334,0.377,0.394,0.217,0.163,Burnout Veterans

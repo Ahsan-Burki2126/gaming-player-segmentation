@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gaming Player Segmentation — Dashboard</title>
+  <style>
+    /* =========================================================
+       RESET & BASE
+       ========================================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f1117;   /* Page background — dark */
+      --surface:   #1a1d27;   /* Card background */
+      --border:    #2a2d3a;   /* Subtle borders */
+      --text:      #e2e2e8;   /* Primary text */
+      --muted:     #8b8da0;   /* Secondary / hint text */
+      --accent:    #7f77dd;   /* Purple — brand accent */
+      --green:     #1d9e75;
+      --orange:    #d85a30;
+      --pink:      #d4537e;
+      --blue:      #378add;
+      --radius:    10px;
+      --shadow:    0 4px 24px rgba(0,0,0,.4);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* =========================================================
+       LAYOUT
+       ========================================================= */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    header .logo { font-size: 24px; }
+    header h1 { font-size: 18px; font-weight: 600; color: var(--text); }
+    header p  { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    header .pill {
+      margin-left: auto;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #1a3a1a;
+      color: #5cdd5c;
+      border: 1px solid #2a5a2a;
+      display: flex; align-items: center; gap: 6px;
+    }
+    header .pill span { width:7px;height:7px;border-radius:50%;background:#5cdd5c;display:block; }
+
+    main { max-width: 1200px; margin: 0 auto; padding: 28px 24px; }
+
+    /* =========================================================
+       GRID CARDS
+       ========================================================= */
+    .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 24px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 { font-size: 13px; font-weight: 500; color: var(--muted);
+               text-transform: uppercase; letter-spacing: .8px; margin-bottom: 6px; }
+    .card .big { font-size: 32px; font-weight: 700; color: var(--text); }
+    .card .sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    /* =========================================================
+       CLUSTER BADGES
+       ========================================================= */
+    .clusters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .cluster-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      border-left: 4px solid var(--accent);
+      transition: transform .15s, border-color .15s;
+      cursor: default;
+    }
+    .cluster-card:hover { transform: translateY(-2px); }
+    .cluster-card .cname { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .cluster-card .cdesc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+    /* =========================================================
+       PREDICT FORM
+       ========================================================= */
+    .section-title {
+      font-size: 15px; font-weight: 600;
+      margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    .form-group input {
+      width: 100%;
+      background: #0f1117;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .form-group input:focus { border-color: var(--accent); }
+
+    .btn {
+      padding: 10px 28px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      margin-left: 8px;
+    }
+    .btn:hover { opacity: .85; }
+
+    /* =========================================================
+       RESULT PANEL
+       ========================================================= */
+    #result-panel {
+      display: none;
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    #result-panel .cluster-badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    #result-panel h3 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+    #result-panel .note { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    #result-panel ul { list-style: none; }
+    #result-panel ul li {
+      padding: 8px 12px;
+      background: #0f1117;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-size: 13px;
+      border-left: 3px solid var(--accent);
+    }
+    #result-panel ul li::before { content: "→ "; color: var(--accent); font-weight: 700; }
+
+    /* Loading spinner */
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Error box */
+    .error-box {
+      background: #2a1010;
+      border: 1px solid #5a2020;
+      border-radius: 7px;
+      padding: 12px 16px;
+      color: #f08080;
+      font-size: 13px;
+      margin-top: 14px;
+    }
+
+    /* API URL bar */
+    .api-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #0f1117;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 14px;
+      margin-bottom: 20px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .api-bar input {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 12px;
+      outline: none;
+      flex: 1;
+    }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 0; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .tab-btn {
+      padding: 9px 18px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color .15s;
+      margin-bottom: -1px;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- =========================================================
+     HEADER
+     ========================================================= -->
+<header>
+  <span class="logo">🎮</span>
+  <div>
+    <h1>Gaming Player Segmentation Engine</h1>
+    <p>K-Means Clustering · Behavioural Intelligence · FastAPI</p>
+  </div>
+  <div class="pill" id="status-pill">
+    <span></span> Checking API...
+  </div>
+</header>
+
+<main>
+
+  <!-- =========================================================
+       STAT CARDS (populated from /clusters and /stats)
+       ========================================================= -->
+  <div class="grid-3" id="stat-cards">
+    <div class="card">
+      <h2>Total Clusters</h2>
+      <div class="big" id="stat-k">—</div>
+      <div class="sub">Behavioural segments found by K-Means</div>
+    </div>
+    <div class="card">
+      <h2>Algorithm</h2>
+      <div class="big" style="font-size:22px;">K-Means</div>
+      <div class="sub">Lloyd's algorithm · StandardScaler + PCA</div>
+    </div>
+    <div class="card">
+      <h2>API Version</h2>
+      <div class="big" style="font-size:22px;">v1.0.0</div>
+      <div class="sub">FastAPI · joblib · scikit-learn</div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       CLUSTER CARDS
+       ========================================================= -->
+  <div class="section-title">📊 Player Segments</div>
+  <div class="clusters-grid" id="cluster-cards">
+    <div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);">
+      Loading clusters from API...
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TABS
+       ========================================================= -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('predict')">🔮 Predict Player</button>
+    <button class="tab-btn" onclick="switchTab('docs')">📖 API Docs</button>
+  </div>
+
+  <!-- === TAB: PREDICT === -->
+  <div class="tab-pane active" id="tab-predict">
+
+    <!-- API base URL setting -->
+    <div class="api-bar">
+      <span>API URL:</span>
+      <input type="text" id="api-url" value="http://localhost:8000" />
+      <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+              onclick="checkHealth()">Ping</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Enter Player Stats</div>
+
+      <div class="form-grid">
+        <!-- Each form group: label + number input with sensible defaults -->
+
+        <div class="form-group">
+          <label>Total Sessions</label>
+          <input type="number" id="f-total_sessions" value="300" min="1" max="2000"/>
+        </div>
+        <div class="form-group">
+          <label>Avg Session (min)</label>
+          <input type="number" id="f-avg_session_duration_min" value="120" min="5" max="360" step="0.1"/>
+        </div>
+        <div class="form-group">
+          <label>Total Playtime (hrs)</label>
+          <input type="number" id="f-total_playtime_hours" value="500" min="1" max="5000" step="0.1"/>
+        </div>
+        <div class="form-group">
+          <label>Kill/Death Ratio</label>
+          <input type="number" id="f-kill_death_ratio" value="2.8" min="0.1" max="10" step="0.01"/>
+        </div>
+        <div class="form-group">
+          <label>Win Rate (0–1)</label>
+          <input type="number" id="f-win_rate" value="0.62" min="0" max="1" step="0.001"/>
+        </div>
+        <div class="form-group">
+          <label>Avg Score/Match</label>
+          <input type="number" id="f-avg_score_per_match" value="3200" min="100" max="10000"/>
+        </div>
+        <div class="form-group">
+          <label>Matches Played</label>
+          <input type="number" id="f-matches_played" value="800" min="1" max="5000"/>
+        </div>
+        <div class="form-group">
+          <label>Headshot Rate (0–1)</label>
+          <input type="number" id="f-headshot_rate" value="0.45" min="0" max="1" step="0.001"/>
+        </div>
+        <div class="form-group">
+          <label>Avg Damage/Match</label>
+          <input type="number" id="f-avg_damage_per_match" value="1800" min="50" max="5000"/>
+        </div>
+        <div class="form-group">
+          <label>Team Play Score (0–100)</label>
+          <input type="number" id="f-team_play_score" value="30" min="0" max="100" step="0.1"/>
+        </div>
+        <div class="form-group">
+          <label>Rage Quit Rate (0–1)</label>
+          <input type="number" id="f-rage_quit_rate" value="0.05" min="0" max="1" step="0.001"/>
+        </div>
+        <div class="form-group">
+          <label>Purchase Count</label>
+          <input type="number" id="f-purchase_count" value="5" min="0" max="200"/>
+        </div>
+        <div class="form-group">
+          <label>Days Since Last Login</label>
+          <input type="number" id="f-days_since_last_login" value="2" min="0" max="730"/>
+        </div>
+        <div class="form-group">
+          <label>Friend Count</label>
+          <input type="number" id="f-friend_count" value="20" min="0" max="500"/>
+        </div>
+        <div class="form-group">
+          <label>Tournament Participations</label>
+          <input type="number" id="f-tournament_participations" value="18" min="0" max="100"/>
+        </div>
+        <div class="form-group">
+          <label>Level</label>
+          <input type="number" id="f-level" value="85" min="1" max="100"/>
+        </div>
+        <div class="form-group">
+          <label>Achievements Unlocked</label>
+          <input type="number" id="f-achievements_unlocked" value="90" min="0" max="200"/>
+        </div>
+        <div class="form-group">
+          <label>Preferred Mode (0–4)</label>
+          <input type="number" id="f-preferred_mode_encoded" value="3" min="0" max="4"/>
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <button class="btn btn-primary" onclick="predict()">🔮 Predict Cluster</button>
+      <button class="btn btn-secondary" onclick="fillPreset('competitive')">Load Competitive</button>
+      <button class="btn btn-secondary" onclick="fillPreset('casual')">Load Casual</button>
+      <button class="btn btn-secondary" onclick="fillPreset('whale')">Load Whale</button>
+    </div>
+
+    <!-- Result panel (hidden until prediction) -->
+    <div id="result-panel"></div>
+
+  </div>
+
+  <!-- === TAB: API DOCS === -->
+  <div class="tab-pane" id="tab-docs">
+    <div class="card">
+      <div class="section-title">📡 API Endpoints</div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead>
+          <tr style="border-bottom:1px solid var(--border);">
+            <th style="text-align:left;padding:8px;color:var(--muted);font-weight:500;">Method</th>
+            <th style="text-align:left;padding:8px;color:var(--muted);font-weight:500;">Endpoint</th>
+            <th style="text-align:left;padding:8px;color:var(--muted);font-weight:500;">Description</th>
+          </tr>
+        </thead>
+        <tbody id="endpoints-table">
+          <tr><td colspan="3" style="padding:12px;color:var(--muted);">Loading...</td></tr>
+        </tbody>
+      </table>
+      <br/>
+      <a href="http://localhost:8000/docs" target="_blank"
+         style="color:var(--accent);font-size:13px;">
+        Open Interactive Swagger UI ↗
+      </a>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Gaming Player Segmentation Engine · K-Means Clustering Project ·
+  Built with Python, scikit-learn, FastAPI
+</footer>
+
+<script>
+// =============================================================================
+// JAVASCRIPT — Dashboard logic
+// All API calls use the Fetch API (built into modern browsers).
+// =============================================================================
+
+// Colour palette matching the Python CLUSTER_COLORS list
+const COLORS = ["#7F77DD","#1D9E75","#D85A30","#D4537E","#378ADD"];
+
+// Preset player profiles for quick demo testing
+const PRESETS = {
+  competitive: {
+    total_sessions:300, avg_session_duration_min:120, total_playtime_hours:500,
+    kill_death_ratio:2.8, win_rate:0.62, avg_score_per_match:3200,
+    matches_played:800, headshot_rate:0.45, avg_damage_per_match:1800,
+    team_play_score:30, rage_quit_rate:0.05, purchase_count:5,
+    days_since_last_login:2, friend_count:20, tournament_participations:18,
+    level:85, achievements_unlocked:90, preferred_mode_encoded:3
+  },
+  casual: {
+    total_sessions:40, avg_session_duration_min:35, total_playtime_hours:20,
+    kill_death_ratio:0.7, win_rate:0.38, avg_score_per_match:800,
+    matches_played:60, headshot_rate:0.10, avg_damage_per_match:300,
+    team_play_score:35, rage_quit_rate:0.15, purchase_count:1,
+    days_since_last_login:25, friend_count:8, tournament_participations:1,
+    level:12, achievements_unlocked:8, preferred_mode_encoded:0
+  },
+  whale: {
+    total_sessions:200, avg_session_duration_min:90, total_playtime_hours:350,
+    kill_death_ratio:1.5, win_rate:0.52, avg_score_per_match:2000,
+    matches_played:500, headshot_rate:0.25, avg_damage_per_match:1100,
+    team_play_score:55, rage_quit_rate:0.06, purchase_count:45,
+    days_since_last_login:4, friend_count:35, tournament_participations:8,
+    level:60, achievements_unlocked:70, preferred_mode_encoded:1
+  }
+};
+
+// --- Preset filler ----------------------------------------------------------
+// Fills the form inputs with a named preset profile
+function fillPreset(name) {
+  const p = PRESETS[name];
+  if (!p) return;
+  Object.entries(p).forEach(([key, val]) => {
+    const el = document.getElementById("f-" + key);
+    if (el) el.value = val;
+  });
+}
+
+// --- Health check -----------------------------------------------------------
+// Calls GET / and updates the status pill in the header
+async function checkHealth() {
+  const base = document.getElementById("api-url").value.trim();
+  const pill = document.getElementById("status-pill");
+  try {
+    const res = await fetch(base + "/");
+    const data = await res.json();
+    if (data.model_loaded) {
+      pill.innerHTML = '<span style="background:#5cdd5c"></span> API Online';
+      pill.style.background = "#1a3a1a";
+      pill.style.color = "#5cdd5c";
+    } else {
+      pill.innerHTML = '<span style="background:#f0a020"></span> Model not loaded';
+      pill.style.background = "#3a2a10";
+      pill.style.color = "#f0c060";
+    }
+  } catch {
+    pill.innerHTML = '<span style="background:#f05050"></span> API Offline';
+    pill.style.background = "#2a1010";
+    pill.style.color = "#f08080";
+  }
+}
+
+// --- Load cluster cards from /clusters endpoint ----------------------------
+async function loadClusters() {
+  const base = document.getElementById("api-url").value.trim();
+  const container = document.getElementById("cluster-cards");
+  const statK = document.getElementById("stat-k");
+
+  try {
+    const res = await fetch(base + "/clusters");
+    const data = await res.json();
+
+    statK.textContent = data.total_clusters;
+    container.innerHTML = "";
+
+    data.clusters.forEach(c => {
+      const color = COLORS[c.id % COLORS.length];
+      const div = document.createElement("div");
+      div.className = "cluster-card";
+      div.style.borderLeftColor = color;
+      div.innerHTML = `
+        <div class="cname" style="color:${color}">
+          [${c.id}] ${c.name}
+        </div>
+        <div class="cdesc">${c.description}</div>
+      `;
+      container.appendChild(div);
+    });
+
+    // Populate endpoints table
+    populateEndpoints();
+
+  } catch {
+    container.innerHTML = `
+      <div class="card" style="grid-column:1/-1;">
+        <div class="error-box">
+          ⚠ Cannot reach API at <b>${base}</b>.<br>
+          Start the server: <code>uvicorn api.main:app --reload --port 8000</code><br>
+          Then refresh this page.
+        </div>
+      </div>`;
+  }
+}
+
+// --- Populate API endpoints table ------------------------------------------
+function populateEndpoints() {
+  const endpoints = [
+    { method:"GET",  color:"#1d9e75", path:"/",              desc:"Health check — is the server alive?" },
+    { method:"GET",  color:"#1d9e75", path:"/clusters",      desc:"List all cluster names and descriptions" },
+    { method:"POST", color:"#7f77dd", path:"/predict",       desc:"Classify a single player into a cluster" },
+    { method:"POST", color:"#7f77dd", path:"/predict/batch", desc:"Classify multiple players at once" },
+    { method:"GET",  color:"#1d9e75", path:"/stats",         desc:"Return cluster feature profile statistics" },
+    { method:"GET",  color:"#1d9e75", path:"/docs",          desc:"Interactive Swagger UI documentation" },
+  ];
+  const tbody = document.getElementById("endpoints-table");
+  tbody.innerHTML = endpoints.map(e => `
+    <tr style="border-bottom:1px solid var(--border);">
+      <td style="padding:8px;">
+        <span style="background:${e.color}22;color:${e.color};
+                     padding:2px 8px;border-radius:4px;font-size:11px;
+                     font-weight:600;">${e.method}</span>
+      </td>
+      <td style="padding:8px;font-family:monospace;color:var(--accent);">${e.path}</td>
+      <td style="padding:8px;color:var(--muted);">${e.desc}</td>
+    </tr>
+  `).join("");
+}
+
+// --- Tab switching ----------------------------------------------------------
+function switchTab(name) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+  document.getElementById("tab-" + name).classList.add("active");
+  event.target.classList.add("active");
+}
+
+// --- Main predict function --------------------------------------------------
+// Reads all form inputs, sends POST /predict, renders the result
+async function predict() {
+  const base = document.getElementById("api-url").value.trim();
+  const panel = document.getElementById("result-panel");
+
+  // Show loading state
+  panel.style.display = "block";
+  panel.innerHTML = `<span class="spinner"></span> Sending to API...`;
+
+  // Collect all form values into a payload object
+  const fields = [
+    "total_sessions","avg_session_duration_min","total_playtime_hours",
+    "kill_death_ratio","win_rate","avg_score_per_match","matches_played",
+    "headshot_rate","avg_damage_per_match","team_play_score","rage_quit_rate",
+    "purchase_count","days_since_last_login","friend_count",
+    "tournament_participations","level","achievements_unlocked",
+    "preferred_mode_encoded"
+  ];
+
+  // Build the request body: integer fields stay int, float fields stay float
+  const intFields = new Set([
+    "total_sessions","avg_score_per_match","matches_played","avg_damage_per_match",
+    "purchase_count","days_since_last_login","friend_count",
+    "tournament_participations","level","achievements_unlocked","preferred_mode_encoded"
+  ]);
+
+  const payload = {};
+  for (const f of fields) {
+    const raw = document.getElementById("f-" + f).value;
+    payload[f] = intFields.has(f) ? parseInt(raw) : parseFloat(raw);
+  }
+
+  try {
+    // fetch() sends an HTTP request.
+    // method:"POST" → HTTP POST
+    // headers → tell the server we're sending JSON
+    // body → serialise payload object to a JSON string
+    const res = await fetch(base + "/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      // res.ok is false if status code is 4xx or 5xx
+      const err = await res.json();
+      throw new Error(err.detail || `HTTP ${res.status}`);
+    }
+
+    // Parse the JSON response body
+    const data = await res.json();
+    renderResult(data);
+
+  } catch (err) {
+    panel.innerHTML = `
+      <div class="error-box">
+        <b>Error:</b> ${err.message}<br>
+        Make sure the API server is running and the model is trained.
+      </div>`;
+  }
+}
+
+// --- Render prediction result -----------------------------------------------
+function renderResult(data) {
+  const panel = document.getElementById("result-panel");
+  const color = COLORS[data.cluster_id % COLORS.length];
+
+  // Build the insights list HTML
+  const insightItems = data.insights
+    .map(i => `<li>${i}</li>`)
+    .join("");
+
+  panel.innerHTML = `
+    <span class="cluster-badge"
+          style="background:${color}22;color:${color};border:1px solid ${color}44;">
+      Cluster ${data.cluster_id}
+    </span>
+    <h3>${data.cluster_name}</h3>
+    <div class="note">${data.confidence_note}</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;font-weight:500;
+                text-transform:uppercase;letter-spacing:.6px;">
+      Personalisation Recommendations
+    </div>
+    <ul>${insightItems}</ul>
+    <div style="margin-top:12px;font-size:11px;color:var(--muted);">
+      ✓ ${data.features_received} features processed
+    </div>
+  `;
+  panel.style.display = "block";
+}
+
+// --- Initialise dashboard on page load --------------------------------------
+// Wait for DOM to be ready before calling async functions
+document.addEventListener("DOMContentLoaded", () => {
+  checkHealth();       // Check if API is running
+  loadClusters();      // Load cluster definitions from /clusters
+});
+</script>
+
+</body>
+</html>
